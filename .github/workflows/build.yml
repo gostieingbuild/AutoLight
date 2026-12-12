@@ -1,0 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller --noconsole --uac-admin --name AutoLight AutoLight.py
+      - name: OpenRGB motorunu ekle
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download -R CalcProgrammer1/OpenRGB -p "*Windows_64*.zip" -O or.zip
+          7z x or.zip -oor
+          d=$(dirname "$(find or -name OpenRGB.exe | head -1)")
+          mkdir -p dist/AutoLight/OpenRGB
+          cp -r "$d"/. dist/AutoLight/OpenRGB/
+      - run: choco install innosetup -y --no-progress
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with: { name: AutoLight-Setup, path: Output/AutoLight-Setup.exe }
+      - uses: actions/upload-artifact@v4
+        with: { name: AutoLight-Portable, path: dist/AutoLight }
