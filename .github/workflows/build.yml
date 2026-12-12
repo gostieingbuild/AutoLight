@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -r requirements.txt pyinstaller
-      - run: pyinstaller --noconsole --uac-admin --name AutoLight AutoLight.py
+      - run: pyinstaller --noconsole --uac-admin --name AutoLight --collect-all customtkinter --hidden-import pystray._win32 --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 AutoLight.py
       - name: OpenRGB motorunu ekle
         shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
