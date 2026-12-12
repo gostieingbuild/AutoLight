@@ -1,4 +1,0 @@
-openrgb-python
-pynput
-pystray
-pillow
